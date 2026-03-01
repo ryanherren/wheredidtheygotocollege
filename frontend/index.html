@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Where Did They Go To College?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="header-inner">
+                <h1 class="logo" onclick="navigate('search')">
+                    <span class="logo-icon">🎓</span>
+                    <span class="logo-text">WhereDidTheyGoToCollege</span>
+                </h1>
+                <nav>
+                    <button class="nav-btn active" data-view="search" onclick="navigate('search')">Search</button>
+                    <button class="nav-btn" data-view="quiz" onclick="navigate('quiz')">Quiz</button>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <!-- SEARCH VIEW -->
+            <section id="search-view" class="view active">
+                <div class="search-hero">
+                    <h2>Find any athlete's college</h2>
+                    <p class="subtitle">Search across NBA, NFL, MLB, NHL, WNBA and more</p>
+                </div>
+
+                <div class="search-bar-container">
+                    <div class="search-bar">
+                        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Search athletes..." autocomplete="off" autofocus>
+                        <button class="filter-toggle" id="filter-toggle-btn" onclick="toggleFilters()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/>
+                                <circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="10" cy="12" r="2" fill="currentColor"/><circle cx="14" cy="18" r="2" fill="currentColor"/>
+                            </svg>
+                            <span>Filters</span>
+                        </button>
+                    </div>
+
+                    <div class="filters-panel" id="filters-panel">
+                        <div class="filter-group">
+                            <label>Sport / League</label>
+                            <select id="filter-league">
+                                <option value="">All Leagues</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>College Years</label>
+                            <div class="year-range">
+                                <input type="number" id="filter-year-start" placeholder="From" min="1950" max="2030">
+                                <span class="range-dash">—</span>
+                                <input type="number" id="filter-year-end" placeholder="To" min="1950" max="2030">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="search-results" class="results-grid"></div>
+                <div id="search-empty" class="empty-state" style="display:none;">
+                    <span class="empty-icon">🔍</span>
+                    <p>No athletes found. Try a different search.</p>
+                </div>
+                <div id="search-initial" class="empty-state">
+                    <span class="empty-icon">🏈</span>
+                    <p>Start typing to search athletes</p>
+                    <p class="hint">or browse by league using the filters</p>
+                </div>
+            </section>
+
+            <!-- QUIZ VIEW -->
+            <section id="quiz-view" class="view">
+                <!-- Quiz Setup -->
+                <div id="quiz-setup">
+                    <div class="quiz-hero">
+                        <h2>Quiz Mode</h2>
+                        <p class="subtitle">Test your knowledge of where athletes went to college</p>
+                    </div>
+
+                    <div class="quiz-modes">
+                        <div class="mode-card" onclick="startQuiz('group')">
+                            <div class="mode-icon">👥</div>
+                            <h3>Group Play</h3>
+                            <p>Play with friends — see the player, everyone guesses, then flip to reveal the answer</p>
+                        </div>
+                        <div class="mode-card" onclick="startQuiz('solo')">
+                            <div class="mode-icon">✍️</div>
+                            <h3>Solo Challenge</h3>
+                            <p>Type your answer and track your score — how many can you get right?</p>
+                        </div>
+                    </div>
+
+                    <div class="quiz-filters">
+                        <h3>Filter Questions</h3>
+                        <div class="quiz-filter-row">
+                            <div class="filter-group">
+                                <label>League</label>
+                                <select id="quiz-filter-league">
+                                    <option value="">All Leagues</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>College Years</label>
+                                <div class="year-range">
+                                    <input type="number" id="quiz-filter-year-start" placeholder="From" min="1950" max="2030">
+                                    <span class="range-dash">—</span>
+                                    <input type="number" id="quiz-filter-year-end" placeholder="To" min="1950" max="2030">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Active (Group Mode) -->
+                <div id="quiz-group" style="display:none;">
+                    <div class="quiz-header">
+                        <button class="back-btn" onclick="endQuiz()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            Back
+                        </button>
+                        <div class="quiz-counter" id="group-counter">Question 1</div>
+                    </div>
+
+                    <div class="card-container">
+                        <div class="flip-card" id="group-card" onclick="flipCard('group')">
+                            <div class="flip-card-inner" id="group-card-inner">
+                                <div class="flip-card-front">
+                                    <div class="card-label">Who is this?</div>
+                                    <div class="card-player-name" id="group-player-name"></div>
+                                    <div class="card-sport" id="group-player-sport"></div>
+                                    <div class="card-hint">Tap to reveal answer</div>
+                                </div>
+                                <div class="flip-card-back">
+                                    <div class="card-label">They went to...</div>
+                                    <div class="card-answer" id="group-answer"></div>
+                                    <div class="card-years" id="group-years"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quiz-actions">
+                        <button class="btn-primary btn-large" id="group-next-btn" onclick="nextGroupQuestion()">Next Player</button>
+                    </div>
+                </div>
+
+                <!-- Quiz Active (Solo Mode) -->
+                <div id="quiz-solo" style="display:none;">
+                    <div class="quiz-header">
+                        <button class="back-btn" onclick="endQuiz()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            Back
+                        </button>
+                        <div class="quiz-score">
+                            <span class="score-correct" id="solo-correct">0</span> /
+                            <span class="score-total" id="solo-total">0</span>
+                        </div>
+                    </div>
+
+                    <div class="card-container">
+                        <div class="flip-card" id="solo-card">
+                            <div class="flip-card-inner" id="solo-card-inner">
+                                <div class="flip-card-front">
+                                    <div class="card-label">Where did they go to college?</div>
+                                    <div class="card-player-name" id="solo-player-name"></div>
+                                    <div class="card-sport" id="solo-player-sport"></div>
+                                </div>
+                                <div class="flip-card-back">
+                                    <div class="card-result-icon" id="solo-result-icon"></div>
+                                    <div class="card-label" id="solo-result-label"></div>
+                                    <div class="card-answer" id="solo-answer"></div>
+                                    <div class="card-years" id="solo-years"></div>
+                                    <div class="card-your-guess" id="solo-your-guess"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="solo-input-area" id="solo-input-area">
+                        <input type="text" id="solo-guess-input" placeholder="Type the college name..." autocomplete="off">
+                        <button class="btn-primary" id="solo-submit-btn" onclick="submitGuess()">Submit</button>
+                    </div>
+
+                    <div class="quiz-actions" id="solo-next-area" style="display:none;">
+                        <button class="btn-primary btn-large" onclick="nextSoloQuestion()">Next Player</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>WhereDidTheyGoToCollege.com — Built for sports nerds everywhere</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
